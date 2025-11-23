@@ -51,13 +51,15 @@ embeddings = OpenAIEmbeddings(
 )
 
 # -------------------
-# 3️⃣ Load PDFs from data folder
+# 3️⃣ Load PDFs from data folder (dynamic path)
 # -------------------
+BASE_DIR = os.path.dirname(__file__)  # backend folder
 loader = DirectoryLoader(
-    path="backend/data",
+    path=os.path.join(BASE_DIR, "data"),  # dynamically find 'data' folder
     glob="*.pdf",
     loader_cls=PyPDFLoader
 )
+
 raw_docs = loader.load()
 
 text_splitter = RecursiveCharacterTextSplitter(
