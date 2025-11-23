@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI ASSISTANT</title>
+    <style>
+        /* Basic Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Floating Chat Bubble */
+        #chat-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background-color: #007bff;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s;
+            z-index: 1000;
+        }
+
+        #chat-toggle:hover {
+            background-color: #0056b3;
+        }
+
+        /* Chat window */
+        #chat-container {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 320px;
+            height: 400px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        #chat-header {
+            background: #007bff;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        #chat {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+
+        .chat-bubble {
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .user {
+            background: #d1e7ff;
+            align-self: flex-end;
+            text-align: right;
+        }
+
+        .bot {
+            background: #eee;
+            align-self: flex-start;
+            text-align: left;
+        }
+
+        #chat-input {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+
+        #question {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        #send-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        #send-btn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Chat Bubble Icon -->
+    <div id="chat-toggle">💬</div>
+
+    <!-- Chat Window -->
+    <div id="chat-container">
+        <div id="chat-header">ZACK AI</div>
+        <div id="chat"></div>
+        <div id="chat-input">
+            <input type="text" id="question" placeholder="Ask me...">
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatToggle = document.getElementById('chat-toggle');
+        const chatContainer = document.getElementById('chat-container');
+        const sendBtn = document.getElementById('send-btn');
+
+        // Toggle chat window
+        chatToggle.addEventListener('click', () => {
+            if (chatContainer.style.display === 'flex') {
+                chatContainer.style.display = 'none';
+            } else {
+                chatContainer.style.display = 'flex';
+            }
+        });
+
+        // Ask function
+        async function ask() {
+            const qInput = document.getElementById('question');
+            const q = qInput.value.trim();
+            if (!q) return;
+
+            const chat = document.getElementById('chat');
+            chat.innerHTML += `<div class="chat-bubble user">${q}</div>`;
+            qInput.value = '';
+            chat.scrollTop = chat.scrollHeight;
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: q })
+                });
+                const data = await res.json();
+                chat.innerHTML += `<div class="chat-bubble bot">${data.answer}</div>`;
+                chat.scrollTop = chat.scrollHeight;
+            } catch (err) {
+                chat.innerHTML += `<div class="chat-bubble bot">Error: Cannot reach server.</div>`;
+            }
+        }
+
+        sendBtn.addEventListener('click', ask);
+        document.getElementById('question').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') ask();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,22 @@
+# Python virtual environment
+venv/
+*.pyc
+__pycache__/
+.env
+
+# FAISS or Chroma local indexes
+*.pkl
+*.db
+chroma/
+faiss_index/
+index/
+
+# Frontend node modules
+frontend/node_modules/
+frontend/.next/
+frontend/dist/
+frontend/build/
+
+# OS files
+.DS_Store
+Thumbs.db
